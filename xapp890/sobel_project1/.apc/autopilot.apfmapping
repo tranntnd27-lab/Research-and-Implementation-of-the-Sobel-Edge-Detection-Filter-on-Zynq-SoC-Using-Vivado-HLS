@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<autopilotfilemapping:AutoPilotFileMapping xmlns:autopilotfilemapping="www.autoesl.com/autopilotfilemapping">
+  <source>
+    <originFiles name="sobel.cpp" path="C:\Users\tri\Documents\HK1NAM4\HWSW\prck\xapp890\sobel.cpp"/>
+  </source>
+  <testbench>
+    <originFiles name="ap_bmp.cpp" path="C:\Users\tri\Documents\HK1NAM4\HWSW\prck\xapp890\ap_bmp.cpp"/>
+    <originFiles name="sobel_test.cpp" path="C:\Users\tri\Documents\HK1NAM4\HWSW\prck\xapp890\sobel_test.cpp"/>
+    <originFiles name="test_1080p.bmp" path="C:\Users\tri\Documents\HK1NAM4\HWSW\prck\xapp890\test_1080p.bmp"/>
+    <originFiles name="test_1080p_sobel_matlab.bmp" path="C:\Users\tri\Documents\HK1NAM4\HWSW\prck\xapp890\test_1080p_sobel_matlab.bmp"/>
+  </testbench>
+</autopilotfilemapping:AutoPilotFileMapping>

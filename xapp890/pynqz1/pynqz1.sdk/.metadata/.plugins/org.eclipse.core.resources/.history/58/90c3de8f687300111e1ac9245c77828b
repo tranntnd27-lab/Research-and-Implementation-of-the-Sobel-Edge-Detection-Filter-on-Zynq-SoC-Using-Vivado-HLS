@@ -1,0 +1,228 @@
+/*
+ * main.c
+ * Test IP Sobel với ảnh kích thước nhỏ 60x60 để vượt qua giới hạn DMA 14-bit
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include "xil_printf.h"
+#include "xparameters.h"
+#include "xsobel_filter.h"
+#include "xaxidma.h"
+#include "xil_cache.h"
+#include "xtime_l.h"
+
+/* ================================================================
+ * CẤU HÌNH KÍCH THƯỚC ẢNH AN TOÀN CHO DMA DEFAULT
+ * ================================================================ */
+#define IMG_ROWS   60
+#define IMG_COLS   60
+#define IMG_SIZE   (IMG_ROWS * IMG_COLS)
+#define IMG_BYTES  (IMG_SIZE * sizeof(u32)) // 3600 * 4 = 14400 Bytes (< 16KB)
+
+#define POLL_TIMEOUT  2000000U
+
+/* ================================================================
+ * BUFFER
+ * ================================================================ */
+u32 src_image[IMG_SIZE] __attribute__((aligned(32)));
+u32 dst_image[IMG_SIZE] __attribute__((aligned(32)));
+u32 golden_image[IMG_SIZE] __attribute__((aligned(32)));
+
+XSobel_filter SobelInst;
+XAxiDma        DmaInst;
+
+/* ================================================================
+ * HELPER FUNCTIONS
+ * ================================================================ */
+static int wait_dma(XAxiDma *dma, int direction) {
+    u32 timeout = POLL_TIMEOUT;
+    while (XAxiDma_Busy(dma, direction)) {
+        if (--timeout == 0) return -1;
+    }
+    return 0;
+}
+
+static int wait_sobel_done(XSobel_filter *inst) {
+    u32 timeout = POLL_TIMEOUT;
+    while (!XSobel_filter_IsDone(inst)) {
+        if (--timeout == 0) return -1;
+    }
+    return 0;
+}
+
+/* ================================================================
+ * GOLDEN REFERENCE: Hàm thuật toán CPU
+ * ================================================================ */
+void sobel_sw_reference(u32 *src, u32 *dst, int rows, int cols) {
+    int i, j;
+    int Gx, Gy, val;
+    int C_Gx[3][3] = {{-1, 0, 1}, {-2, 0, 2}, {-1, 0, 1}};
+    int C_Gy[3][3] = {{ 1, 2, 1}, { 0, 0, 0}, {-1,-2,-1}};
+
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < cols; j++) {
+            if (i == 0 || i == rows - 1 || j == 0 || j == cols - 1) {
+                dst[i * cols + j] = 0xFF000000U;
+                continue;
+            }
+
+            Gx = 0; Gy = 0;
+            for (int m = -1; m <= 1; m++) {
+                for (int n = -1; n <= 1; n++) {
+                    u32 pixel = src[(i + m) * cols + (j + n)];
+                    u8 intensity = pixel & 0xFF;
+                    Gx += intensity * C_Gx[m + 1][n + 1];
+                    Gy += intensity * C_Gy[m + 1][n + 1];
+                }
+            }
+
+            val = abs(Gx) + abs(Gy);
+            if (val > 255) val = 255;
+            dst[i * cols + j] = (0xFF000000U) | ((u32)val << 16) | ((u32)val << 8) | (u32)val;
+        }
+    }
+}
+
+/* ================================================================
+ * MAIN
+ * ================================================================ */
+int main(void) {
+    int i, j, status;
+    XTime tStart_sw, tEnd_sw, tStart_hw, tEnd_hw;
+    double time_sw_us, time_hw_us;
+
+    printf("\r\n=== Sobel Filter Safe Mode (60x60) ===\r\n");
+    fflush(stdout);
+
+    /* ── 1. Tạo ảnh test gradient ─────────────────────────────────*/
+    for (i = 0; i < IMG_ROWS; i++) {
+        for (j = 0; j < IMG_COLS; j++) {
+            u8 intensity = (u8)((i + j) % 256);
+            src_image[i * IMG_COLS + j] = (0xFF000000U) | ((u32)intensity << 16) | ((u32)intensity << 8) | ((u32)intensity);
+            dst_image[i * IMG_COLS + j] = 0;
+        }
+    }
+    printf("[OK] Da tao anh test 60x60 (%d bytes).\n", IMG_BYTES); fflush(stdout);
+
+    /* ── 2. Khởi tạo IP Sobel ─────────────────────────────────────*/
+    status = XSobel_filter_Initialize(&SobelInst, XPAR_SOBEL_FILTER_0_DEVICE_ID);
+    if (status != XST_SUCCESS) {
+        printf("[ERROR] Khoi tao Sobel that bai!\n"); fflush(stdout); return -1;
+    }
+    XSobel_filter_SetRows(&SobelInst, IMG_ROWS);
+    XSobel_filter_SetCols(&SobelInst, IMG_COLS);
+
+    /* ── 3. Khởi tạo AXI DMA ──────────────────────────────────────*/
+    XAxiDma_Config *dma_cfg = XAxiDma_LookupConfig(XPAR_AXIDMA_0_DEVICE_ID);
+    status = XAxiDma_CfgInitialize(&DmaInst, dma_cfg);
+    if (status != XST_SUCCESS) {
+        printf("[ERROR] Khoi tao DMA that bai!\n"); fflush(stdout); return -1;
+    }
+    XAxiDma_IntrDisable(&DmaInst, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DEVICE_TO_DMA);
+    XAxiDma_IntrDisable(&DmaInst, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DMA_TO_DEVICE);
+
+    /* ── 4. CHẠY TRÊN CPU (SOFTWARE) ──────────────────────────────*/
+    printf("[RUN] Dang chay Sobel bang CPU... "); fflush(stdout);
+    XTime_GetTime(&tStart_sw);
+    sobel_sw_reference(src_image, golden_image, IMG_ROWS, IMG_COLS);
+    XTime_GetTime(&tEnd_sw);
+    time_sw_us = ((double)(tEnd_sw - tStart_sw)) / (COUNTS_PER_SECOND / 1000000.0);
+    printf("Xong!\n"); fflush(stdout);
+
+    /* ── 5. CHẠY TRÊN PHẦN CỨNG (HARDWARE) ────────────────────────*/
+    printf("[RUN] Dang chay Sobel bang IP Hardware...\n"); fflush(stdout);
+
+    // Debug địa chỉ buffer
+    printf("[DEBUG] src addr=0x%08X dst addr=0x%08X size=%u bytes\n",
+        (unsigned int)(UINTPTR)src_image,
+        (unsigned int)(UINTPTR)dst_image,
+        (unsigned int)IMG_BYTES);
+    fflush(stdout);
+
+    XTime_GetTime(&tStart_hw);
+    Xil_DCacheFlushRange((UINTPTR)src_image, IMG_BYTES);
+
+    // Start IP TRƯỚC
+    XSobel_filter_Start(&SobelInst);
+    printf("[DEBUG] Sobel IP started, ap_idle=%d\n",
+        (int)XSobel_filter_IsIdle(&SobelInst));
+    fflush(stdout);
+
+    // S2MM trước (nhận sẵn), MM2S sau (mới gửi)
+    status = XAxiDma_SimpleTransfer(&DmaInst,
+        (UINTPTR)dst_image, IMG_BYTES, XAXIDMA_DEVICE_TO_DMA);
+    if (status != XST_SUCCESS) {
+        printf("[ERROR] S2MM start fail! status=%d\n", status);
+        return -1;
+    }
+    printf("[DEBUG] S2MM started OK\n"); fflush(stdout);
+
+    status = XAxiDma_SimpleTransfer(&DmaInst,
+        (UINTPTR)src_image, IMG_BYTES, XAXIDMA_DMA_TO_DEVICE);
+    if (status != XST_SUCCESS) {
+        printf("[ERROR] MM2S start fail! status=%d\n", status);
+        return -1;
+    }
+    printf("[DEBUG] MM2S started OK\n"); fflush(stdout);
+
+    // Chờ từng bước, in rõ bước nào fail
+    if (wait_dma(&DmaInst, XAXIDMA_DEVICE_TO_DMA) != 0) {
+        printf("[ERROR] S2MM timeout!\n"); fflush(stdout); return -1;
+    }
+    printf("[DEBUG] S2MM done\n"); fflush(stdout);
+
+    if (wait_dma(&DmaInst, XAXIDMA_DMA_TO_DEVICE) != 0) {
+        printf("[ERROR] MM2S timeout!\n"); fflush(stdout); return -1;
+    }
+    printf("[DEBUG] MM2S done\n"); fflush(stdout);
+
+    if (wait_sobel_done(&SobelInst) != 0) {
+        printf("[ERROR] Sobel IP timeout!\n"); fflush(stdout); return -1;
+    }
+    printf("[DEBUG] Sobel IP done\n"); fflush(stdout);
+
+    Xil_DCacheInvalidateRange((UINTPTR)dst_image, IMG_BYTES);
+    XTime_GetTime(&tEnd_hw);
+    time_hw_us = ((double)(tEnd_hw - tStart_hw)) / (COUNTS_PER_SECOND / 1000000.0);
+    printf("[OK] Hardware xong!\n"); fflush(stdout);
+
+    /* ── 6. TỰ ĐỘNG CHẤM ĐIỂM (GOLDEN REFERENCE CHECK) ────────────*/
+    int error_count = 0;
+    for (i = 1; i < IMG_ROWS - 1; i++) {
+        for (j = 1; j < IMG_COLS - 1; j++) {
+            int idx = i * IMG_COLS + j;
+            if (dst_image[idx] != golden_image[idx]) {
+                error_count++;
+                if (error_count <= 5) {
+                    printf("  [Loi pixel] Tai [%d][%d] -> HW: 0x%08X | SW: 0x%08X\n",
+                               i, j, (unsigned int)dst_image[idx], (unsigned int)golden_image[idx]);
+                }
+            }
+        }
+    }
+
+    /* ── 7. BÁO CÁO KẾT QUẢ ĐÁNH GIÁ ─────────────────────────────*/
+    printf("\n================================================\n");
+    printf("   KET QUA DANH GIA HE THONG (60x60 REPORT)\n");
+    printf("================================================\n");
+
+    if (error_count == 0) {
+        printf(" CHUC NANG: [PASS] - Chinh xac 100%%\n");
+    } else {
+        printf(" CHUC NANG: [FAIL] - Sai khac %d/%d pixels so voi CPU!\n",
+                   error_count, (IMG_ROWS-2)*(IMG_COLS-2));
+    }
+
+    printf(" THOI GIAN SW (CPU ARM):  %.2f us\n", time_sw_us);
+    printf(" THOI GIAN HW (IP Cores): %.2f us\n", time_hw_us);
+
+    if (time_hw_us > 0) {
+        double speedup = time_sw_us / time_hw_us;
+        printf(" TOC DO TANG TRUONG:      %.2f x (Nhanh hon CPU)\n", speedup);
+    }
+    printf("================================================\n\n");
+    fflush(stdout);
+
+    return 0;
+}

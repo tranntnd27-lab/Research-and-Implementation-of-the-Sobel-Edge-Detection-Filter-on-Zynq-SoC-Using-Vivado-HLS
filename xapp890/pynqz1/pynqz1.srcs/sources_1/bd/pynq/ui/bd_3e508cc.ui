@@ -1,0 +1,31 @@
+{
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.0.19  2019-03-26 bk=1.5019 VDI=41 GEI=35 GUI=JA:9.0 non-TLS
+#  -string -flagsOSRD
+preplace port DDR -pg 1 -lvl 5 -x 1360 -y 280 -defaultsOSRD
+preplace port FIXED_IO -pg 1 -lvl 5 -x 1360 -y 310 -defaultsOSRD
+preplace inst processing_system7_0 -pg 1 -lvl 2 -x 410 -y 340 -defaultsOSRD
+preplace inst sobel_filter_0 -pg 1 -lvl 4 -x 1130 -y 160 -defaultsOSRD
+preplace inst axi_dma_0 -pg 1 -lvl 4 -x 1130 -y 430 -defaultsOSRD
+preplace inst proc_sys_reset_0 -pg 1 -lvl 2 -x 410 -y 150 -defaultsOSRD
+preplace inst xlconcat_0 -pg 1 -lvl 1 -x 120 -y 630 -defaultsOSRD
+preplace inst ps7_0_axi_periph -pg 1 -lvl 3 -x 770 -y 140 -defaultsOSRD
+preplace netloc processing_system7_0_FCLK_CLK0 1 1 3 220 50 610 300 920
+preplace netloc proc_sys_reset_0_peripheral_aresetn 1 2 2 630 280 930
+preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 2 210 40 600
+preplace netloc axi_dma_0_mm2s_introut 1 0 5 30 560 NJ 560 NJ 560 NJ 560 1340
+preplace netloc axi_dma_0_s2mm_introut 1 0 5 20 550 NJ 550 NJ 550 NJ 550 1330
+preplace netloc xlconcat_0_dout 1 1 1 210 350n
+preplace netloc processing_system7_0_FIXED_IO 1 2 3 NJ 310 NJ 310 NJ
+preplace netloc processing_system7_0_DDR 1 2 3 NJ 290 NJ 290 1340J
+preplace netloc ps7_0_axi_periph_M00_AXI 1 3 1 N 130
+preplace netloc processing_system7_0_M_AXI_GP0 1 2 1 620 60n
+preplace netloc ps7_0_axi_periph_M01_AXI 1 3 1 910 150n
+levelinfo -pg 1 0 120 410 770 1130 1360
+pagesize -pg 1 -db -bbox -sgen 0 0 1470 700
+"
+}
+{
+   "da_axi4_cnt":"2",
+   "da_ps7_cnt":"2"
+}

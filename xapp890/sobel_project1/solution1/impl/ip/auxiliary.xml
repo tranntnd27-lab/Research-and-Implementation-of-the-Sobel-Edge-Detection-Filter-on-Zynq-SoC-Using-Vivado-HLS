@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xd:acceleratorMap xmlns:xd="http://www.xilinx.com/xidane" xd:functionName="sobel_filter" xd:componentRef="sobel_filter" xd:initiationInterval="x" xd:clockPeriod="5.000" xd:sequential="true" xd:hostMachine="64" xd:reset="control">
+  <xd:controlReg xd:name="control" xd:interfaceRef="S_AXI_CONTROL_BUS" xd:busTypeRef="axilite" xd:type="generic_axi_lite" xd:offset="0x0"/>
+  <xd:arg xd:name="inter_pix[][].data" xd:originalName="inter_pix" xd:direction="in" xd:interfaceRef="INPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="32"/>
+  <xd:arg xd:name="inter_pix[][].strb" xd:originalName="inter_pix" xd:direction="in" xd:interfaceRef="INPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="4"/>
+  <xd:arg xd:name="inter_pix[][].user" xd:originalName="inter_pix" xd:direction="in" xd:interfaceRef="INPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="1"/>
+  <xd:arg xd:name="inter_pix[][].last" xd:originalName="inter_pix" xd:direction="in" xd:interfaceRef="INPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="1"/>
+  <xd:arg xd:name="inter_pix[][].tdest" xd:originalName="inter_pix" xd:direction="in" xd:interfaceRef="INPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="1"/>
+  <xd:arg xd:name="out_pix[][].data" xd:originalName="out_pix" xd:direction="out" xd:interfaceRef="OUTPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="32"/>
+  <xd:arg xd:name="out_pix[][].strb" xd:originalName="out_pix" xd:direction="out" xd:interfaceRef="OUTPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="4"/>
+  <xd:arg xd:name="out_pix[][].user" xd:originalName="out_pix" xd:direction="out" xd:interfaceRef="OUTPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="1"/>
+  <xd:arg xd:name="out_pix[][].last" xd:originalName="out_pix" xd:direction="out" xd:interfaceRef="OUTPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="1"/>
+  <xd:arg xd:name="out_pix[][].tdest" xd:originalName="out_pix" xd:direction="out" xd:interfaceRef="OUTPUT_STREAM" xd:busTypeRef="axis" xd:arraySize="2073600" xd:dataWidth="1"/>
+  <xd:arg xd:name="rows" xd:originalName="rows" xd:direction="in" xd:interfaceRef="S_AXI_CONTROL_BUS" xd:busTypeRef="axilite" xd:offset="0x14" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:arg xd:name="cols" xd:originalName="cols" xd:direction="in" xd:interfaceRef="S_AXI_CONTROL_BUS" xd:busTypeRef="axilite" xd:offset="0x1C" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:latencyEstimates xd:best-case="undef" xd:worst-case="undef" xd:average-case="undef"/>
+  <xd:resourceEstimates xd:LUT="1341" xd:FF="1281" xd:BRAM="3" xd:DSP="2"/>
+</xd:acceleratorMap>

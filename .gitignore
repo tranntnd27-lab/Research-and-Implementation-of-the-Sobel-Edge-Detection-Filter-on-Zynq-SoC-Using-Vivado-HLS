@@ -1,0 +1,27 @@
+# Bỏ qua các file log và nhật ký hệ thống
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+*.wcfg
+
+# Bỏ qua các thư mục build, thư mục ẩn của Vivado/HLS
+.Xil/
+*/.Xil/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.runs/
+
+# Bỏ qua các file bitstream và phần cứng đã biên dịch
+*.bit
+*.bin
+*.xsa
+*.hdf
+
+# Bỏ qua các thư mục tự sinh ra cực nặng trong HLS
+*/solution*/.autopilot/
+*/solution*/impl/
+*/solution*/sim/

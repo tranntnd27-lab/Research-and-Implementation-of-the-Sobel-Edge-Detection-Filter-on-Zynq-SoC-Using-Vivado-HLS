@@ -1,0 +1,64 @@
+#include <stdio.h>
+#include "xil_printf.h"
+#include "xparameters.h"
+#include "xsobel_filter.h"
+#include "xaxidma.h"
+#include "xil_cache.h"
+
+#define IMG_ROWS  100
+#define IMG_COLS  100
+#define IMG_SIZE  (IMG_ROWS * IMG_COLS)
+
+
+u8 src_image[IMG_SIZE] __attribute__((aligned(32)));
+u8 dst_image[IMG_SIZE] __attribute__((aligned(32)));
+
+XSobel_filter SobelInst;
+XAxiDma       DmaInst;
+
+int main() {
+    int i, j;
+    xil_printf("=== Sobel Filter Demo ===\r\n");
+
+    // --- Tạo ảnh test: gradient đơn giản ---
+    for (i = 0; i < IMG_ROWS; i++)
+        for (j = 0; j < IMG_COLS; j++)
+            src_image[i*IMG_COLS + j] = (u8)((i + j) % 256);
+
+    // --- Khởi tạo và cấu hình IP Sobel ---
+    XSobel_filter_Initialize(&SobelInst, XPAR_SOBEL_FILTER_0_DEVICE_ID);
+    XSobel_filter_Set_rows(&SobelInst, IMG_ROWS);
+    XSobel_filter_Set_cols(&SobelInst, IMG_COLS);
+    xil_printf("[OK] Sobel IP initialized\r\n");
+
+    // --- Khởi tạo AXI DMA (polling mode, tắt interrupt) ---
+    XAxiDma_CfgInitialize(&DmaInst,
+        XAxiDma_LookupConfig(XPAR_AXIDMA_0_DEVICE_ID));
+    XAxiDma_IntrDisable(&DmaInst, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DEVICE_TO_DMA);
+    XAxiDma_IntrDisable(&DmaInst, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DMA_TO_DEVICE);
+
+    // --- Flush cache trước khi DMA đọc dữ liệu ---
+    Xil_DCacheFlushRange((UINTPTR)src_image, IMG_SIZE);
+
+    // --- Bắt đầu: khởi động IP rồi truyền dữ liệu qua DMA ---
+    XSobel_filter_Start(&SobelInst);
+
+    // MM2S: DMA gửi ảnh nguồn vào IP Sobel
+    XAxiDma_SimpleTransfer(&DmaInst, (UINTPTR)src_image,
+                           IMG_SIZE, XAXIDMA_DMA_TO_DEVICE);
+    // S2MM: DMA nhận kết quả từ IP Sobel vào buffer đích
+    XAxiDma_SimpleTransfer(&DmaInst, (UINTPTR)dst_image,
+                           IMG_SIZE, XAXIDMA_DEVICE_TO_DMA);
+
+    // --- Polling: chờ DMA và IP hoàn thành ---
+    while (XAxiDma_Busy(&DmaInst, XAXIDMA_DMA_TO_DEVICE))  {}
+    while (XAxiDma_Busy(&DmaInst, XAXIDMA_DEVICE_TO_DMA))  {}
+    while (!XSobel_filter_IsDone(&SobelInst))               {}
+
+    // --- Invalidate cache trước khi CPU đọc kết quả ---
+    Xil_DCacheInvalidateRange((UINTPTR)dst_image, IMG_SIZE);
+
+    xil_printf("[DONE] src[50][50]=%d  dst[50][50]=%d\r\n",
+        src_image[50*IMG_COLS+50], dst_image[50*IMG_COLS+50]);
+    return 0;
+}

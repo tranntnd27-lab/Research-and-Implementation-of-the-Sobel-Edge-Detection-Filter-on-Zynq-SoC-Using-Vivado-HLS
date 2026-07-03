@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vivadoHLSLog:LogRoot xmlns:vivadoHLSLog="www.xilinx.com/vivadoHLSLog">
+  <errorLogs>
+    <logs>
+      <synLog/>
+      <simLog/>
+      <mgLog/>
+      <packageLog/>
+      <csimLog/>
+    </logs>
+  </errorLogs>
+  <warningLogs>
+    <logs>
+      <synLog>
+        <logs message="WARNING: [SCHED 204-21] The critical path in module 'sobel_filter' consists of the following:&#xD;&#xA;&#x9;'icmp' operation ('icmp_ln132', sobel.cpp:132) [94]  (2.47 ns)&#xD;&#xA;&#x9;blocking operation 1.96 ns on control path)" projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.821+0700" type="Warning"/>
+        <logs message="WARNING: [SCHED 204-21] Estimated clock period (4.429ns) exceeds the target (target clock period: 5ns, clock uncertainty: 0.625ns, effective delay budget: 4.375ns)." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.798+0700" type="Warning"/>
+        <logs message="WARNING: [ANALYSIS 214-52] Found false inter dependency for variable 'buff_A.M[0]' (sobel.cpp:127)." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.597+0700" type="Warning"/>
+        <logs message="WARNING: [ANALYSIS 214-52] Found false inter dependency for variable 'buff_A.M[2]' (sobel.cpp:127)." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.446+0700" type="Warning"/>
+        <logs message="WARNING: [ANALYSIS 214-52] Found false inter dependency for variable 'buff_A.M[1]' (sobel.cpp:127)." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.423+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'out_pix.tdest.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.265+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'out_pix.last.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.174+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'out_pix.user.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.161+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'out_pix.strb.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.139+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'out_pix.data.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.119+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'inter_pix.tdest.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.100+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'inter_pix.last.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.077+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'inter_pix.user.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.061+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'inter_pix.strb.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.046+0700" type="Warning"/>
+        <logs message="WARNING: [XFORM 203-124] Array  'inter_pix.data.V': may have improper streaming access(es), possible reasons: (1) some entries are accessed more than once; (2) some entries are not used; (3) the entries are not accessed in sequential order." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:49.027+0700" type="Warning"/>
+        <logs message="WARNING: [HLS 200-41] Resource core 'AXIS' on port '&amp;out_pix' is deprecated. Please use the interface directive to specify the AXI interface." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:47.515+0700" type="Warning"/>
+        <logs message="WARNING: [HLS 200-41] Resource core 'AXIS' on port '&amp;inter_pix' is deprecated. Please use the interface directive to specify the AXI interface." projectName="sobel_project1" solutionName="solution1" date="2026-06-29T13:03:44.311+0700" type="Warning"/>
+      </synLog>
+      <simLog/>
+      <mgLog/>
+      <packageLog/>
+      <csimLog/>
+    </logs>
+  </warningLogs>
+</vivadoHLSLog:LogRoot>
